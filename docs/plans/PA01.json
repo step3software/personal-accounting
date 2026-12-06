@@ -10,12 +10,13 @@
       "Automatic classification suggestions with review/approval and manual classification",
       "Review register for unclassified transactions",
       "Monthly spending totals and averages",
-      "Monthly budgets and income allocation as step 4"
+      "Monthly budgets and income allocation as step 4",
+      "Reusable local drag-and-drop CSV import process with Account on every transaction and Excel-readable CSV export"
     ],
     "exclude": [
       "Nadrat's individual account transactions",
       "Unapproved action-blocking behavior",
-      "Implementation, merge, deployment or service activation under the documentation request"
+      "Later roadmap implementation, merge, hosting or persistent service activation under the bounded import request"
     ]
   },
   "acceptance_criteria": [
@@ -62,6 +63,12 @@
       "decision": "Money sent to Nadrat's individual accounts receives the Nadrat classification.",
       "origin": "owner",
       "evidence_reference": "Owner clarification during documentation, December 5, 2026."
+    },
+    {
+      "id": "A6",
+      "decision": "Build a reusable import process with a simple drag-and-drop web app, including Account in every row.",
+      "origin": "owner",
+      "evidence_reference": "Owner corrections and account-field requirement in this chat, December 5, 2026."
     }
   ],
   "dependencies": [
@@ -110,18 +117,19 @@
       ]
     }
   ],
-  "implementation_authorized": false,
-  "status": "documented plan with open decisions; no lifecycle transition claimed",
+  "implementation_authorized": true,
+  "status": "Bounded import implementation; later roadmap choices remain open.",
   "user_outcome_evidence": {
     "start": "Owner supplies YTD 2026 exports for included accounts and uses Excel.",
     "success": "Owner imports and classifies the history, understands monthly spending, and later allocates income to budgets.",
     "failure_recovery": "Plan covers incomplete exports, uncertain classification, empty/unreadable inputs and retry without unapproved blockers.",
     "quality": "Correct arithmetic, traceability, readable Excel tables and usable manual review; layout thresholds and Excel compatibility remain unspecified.",
-    "verification": "Planned only. Documentation checked separately; no workbook exists."
+    "verification": "Import slice: synthetic tests and browser flow checks. Later roadmap verification not run."
   },
   "documentation_assessment": {
     "baseline": "README and standing-rule AGENTS.md only; no plan or implementation.",
     "change": "README links to one canonical plan and its matching machine-readable artifact.",
     "limitation": "No timing or agent-efficiency improvement is claimed."
-  }
+  },
+  "implementation_scope": "Step 1 local webapp import, persistence, account identification and CSV export only."
 }

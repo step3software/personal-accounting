@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createApp } from '../server.mjs';
+
+test('HTTP import, account rename, source inspection, export, repeated import and undo', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'accounting-http-test-'));
+  const server = createApp({ dataDirectory: directory });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { await new Promise(resolve => server.close(resolve)); await fs.rm(directory, { recursive: true, force: true }); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const csv = 'Transaction Date,Posted Date,Card No.,Description,Category,Debit,Credit\n2026-01-01,2026-01-02,6666,"Shop, North",Food,20.00,\n';
+  const payload = { files: [{ name: 'synthetic.csv', base64: Buffer.from(csv).toString('base64') }] };
+  const post = () => fetch(base + '/api/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(response => response.json());
+  const empty = await (await fetch(base + '/api/register')).json();
+  assert.equal(empty.transactions.length, 0);
+  assert.equal((await fetch(base)).status, 200);
+  assert.equal((await fetch(base + '/app.js')).status, 200);
+  const first = await post();
+  assert.equal(first.addedRows, 1);
+  const row = first.register.transactions[0];
+  assert.equal(row.account, 'Card 6666');
+  const source = await (await fetch(base + '/api/transactions/' + row.id)).json();
+  assert.equal(source.raw.Description, 'Shop, North');
+  assert.equal(await (await fetch(base + '/api/source/' + first.imported[0])).text(), csv);
+  await fetch(base + '/api/imports/' + first.imported[0], { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountLabel: 'Joint account' }) });
+  assert.match(await (await fetch(base + '/api/export')).text(), /Joint account/);
+  const second = await post();
+  assert.equal(second.register.transactions.length, 2);
+  assert.ok(second.register.transactions[1].duplicateOf);
+  await fetch(base + '/api/imports/' + second.imported[0], { method: 'DELETE' });
+  const remaining = await (await fetch(base + '/api/register')).json();
+  assert.equal(remaining.transactions.length, 1);
+  assert.equal(remaining.transactions[0].account, 'Joint account');
+});

@@ -1,0 +1,162 @@
+{
+  "milestone_id": "PA01",
+  "plan_sha256": "858b3d5e80fc1019130ade7e5c4b3edea423e89e03946d2248f008f70b9c7490",
+  "base_revision": "9af90b2c928136c8e5d335493004a5932ad2eff4",
+  "implementation_branch": "docs/explicit-approval-for-action-blockers",
+  "validation_commands": [
+    "node --test",
+    "node --check server.mjs",
+    "node --check web/app.js",
+    "Private in-memory parsing of supplied exports against independent counts and decimal sums",
+    "Browser smoke: upload, persistence, reimport, filters, source details, undo and export at 1440px and 390px"
+  ],
+  "handoff_instructions": [
+    "Build reusable local webapp, not a one-off populated register.",
+    "Real transaction data and account identifiers remain outside tracked files; use synthetic fixtures.",
+    "No blocking validation, mandatory confirmation, file-type rejection, duplicate suppression or disabled actions.",
+    "All unknown rows are retained with original fields and issue descriptions.",
+    "Later classification automation, averages and budgeting remain out of this slice; Nadrat outgoing-payment classification is already approved.",
+    "No merge, hosted deployment or persistent service activation."
+  ],
+  "open_questions": [],
+  "file_changes": [
+    {
+      "path": "package.json",
+      "operation": "create",
+      "implementation": "Dependency-free Node application commands.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "server.mjs",
+      "operation": "create",
+      "implementation": "Loopback web server and import/register/CSV export/undo endpoints.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "lib/import-csv.mjs",
+      "operation": "create",
+      "implementation": "Quoted CSV parser and three format adapters, retaining raw rows, issue flags and all duplicates.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "lib/register-store.mjs",
+      "operation": "create",
+      "implementation": "Serialized atomic persistence outside source checkout; append every row and undo individual imports.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "lib/export-csv.mjs",
+      "operation": "create",
+      "implementation": "Excel-readable register export with traceability and safe literal text.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "web/index.html",
+      "operation": "create",
+      "implementation": "Accessible import, file history and register UI.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "web/app.js",
+      "operation": "create",
+      "implementation": "Multi-file drop/picker, direct import, feedback, filters, source inspection and export.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "web/styles.css",
+      "operation": "create",
+      "implementation": "Compact responsive layout and stable reserved feedback space.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "scripts/start.ps1",
+      "operation": "create",
+      "implementation": "Launch using installed Node without dependency installation or background service.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "Start-PersonalAccounting.cmd",
+      "operation": "create",
+      "implementation": "Double-click local launcher.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "tests/import.test.mjs",
+      "operation": "create",
+      "implementation": "Synthetic quoting, signs, Nadrat, malformed/unknown rows and duplicate tests.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "tests/store.test.mjs",
+      "operation": "create",
+      "implementation": "Synthetic persistence, concurrency, reimport, export and undo tests.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "tests/server.test.mjs",
+      "operation": "create",
+      "implementation": "HTTP flow tests with synthetic temporary data.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "README.md",
+      "operation": "modify",
+      "implementation": "Launch, data location, Excel CSV export, development map and tests.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "docs/plans/PA01.md",
+      "operation": "modify",
+      "implementation": "Record reusable drag-and-drop local webapp direction; retain later stages.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "docs/plans/PA01.json",
+      "operation": "modify",
+      "implementation": "Record bounded import implementation authority.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    }
+  ],
+  "user_outcome": {
+    "start": "Owner drops CSVs into the local app.",
+    "success": "Every source row appends to a persisted register with Excel CSV download.",
+    "recovery": "Issues and duplicate candidates are advisory; undo targets one import; persistence failures preserve saved data.",
+    "layout": "Import action and feedback in first useful viewport at desktop and narrow widths; register scrolls locally; feedback uses reserved space.",
+    "evidence": "Pending implementation."
+  },
+  "authority": "Owner asked for process to import files and create register, then a simple drag-and-drop webapp.",
+  "original_plan_sha256": "531223d71bcd4d661b209d663579877ad8237cd292873871d425824fc8d81b00",
+  "reconciliation": "Owner selected local webapp import and required Account in every row; plan refreshed for this bounded scope."
+}
