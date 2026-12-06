@@ -1,0 +1,135 @@
+{
+  "milestone_id": "PA01",
+  "objective": "Use an Excel workbook to import and classify YTD 2026 transactions, review monthly average spending, then establish monthly budgets filled by income.",
+  "scope": {
+    "include": [
+      "Joint accounts and Phillip's individual accounts",
+      "All provided account exports for version 1",
+      "YTD 2026 through the actual export ending dates",
+      "One consolidated transaction register",
+      "Automatic classification suggestions with review/approval and manual classification",
+      "Review register for unclassified transactions",
+      "Monthly spending totals and averages",
+      "Monthly budgets and income allocation as step 4",
+      "Reusable local drag-and-drop CSV import process with Account on every transaction and Excel-readable CSV export"
+    ],
+    "exclude": [
+      "Nadrat's individual account transactions",
+      "Unapproved action-blocking behavior",
+      "Later roadmap implementation, merge, hosting or persistent service activation under the bounded import request"
+    ]
+  },
+  "acceptance_criteria": [
+    "All provided exports for included accounts are represented and traceable; unresolved import interpretation is visible.",
+    "The owner can classify every transaction, review suggestions, and see remaining unresolved transactions.",
+    "Money sent to Nadrat's individual accounts has the Nadrat classification and appears under Nadrat in spending analysis.",
+    "Monthly totals and averages identify the date coverage and denominator; unclassified amounts remain visible.",
+    "Budget targets, funding, spending and available balances can be understood and manually adjusted under the allocation rules later selected.",
+    "No action-blocking behavior is added or enabled without the owner's explicit approval."
+  ],
+  "constraints": [
+    "Excel is the selected tool.",
+    "The four steps are a working sequence, not enforced gates.",
+    "All supplied exports are required in version 1; the wider version 1 boundary is open.",
+    "Proposed import mechanics, transaction treatments, sheet layout and verification scenarios are not represented as owner-approved implementation details."
+  ],
+  "decisions": [
+    {
+      "id": "A1",
+      "decision": "Excel; retrospective analysis before budgeting.",
+      "origin": "owner",
+      "evidence_reference": "Owner messages in this chat, December 5, 2026."
+    },
+    {
+      "id": "A2",
+      "decision": "Include joint accounts and Phillip's accounts; exclude Nadrat's individual accounts; start with YTD 2026 and import all supplied exports for version 1.",
+      "origin": "owner",
+      "evidence_reference": "Owner scope and four-step message in this chat, December 5, 2026."
+    },
+    {
+      "id": "A3",
+      "decision": "Import, classify, review monthly averages, then budget and allocate.",
+      "origin": "owner",
+      "evidence_reference": "Owner four-step message in this chat, December 5, 2026."
+    },
+    {
+      "id": "A4",
+      "decision": "Anything that blocks an action requires explicit owner approval.",
+      "origin": "owner",
+      "evidence_reference": "AGENTS.md; owner standing-rule request in this chat, December 5, 2026."
+    },
+    {
+      "id": "A5",
+      "decision": "Money sent to Nadrat's individual accounts receives the Nadrat classification.",
+      "origin": "owner",
+      "evidence_reference": "Owner clarification during documentation, December 5, 2026."
+    },
+    {
+      "id": "A6",
+      "decision": "Build a reusable import process with a simple drag-and-drop web app, including Account in every row.",
+      "origin": "owner",
+      "evidence_reference": "Owner corrections and account-field requirement in this chat, December 5, 2026."
+    }
+  ],
+  "dependencies": [
+    "Account exports and account identities from the owner",
+    "Excel version and platform for implementation compatibility",
+    "Owner category and budget decisions using actual history",
+    "Allocation, starting funds and rollover choices before their dependent behavior is implemented"
+  ],
+  "source_specification": "docs/plans/PA01.md",
+  "open_questions": [
+    {
+      "id": "D1",
+      "question": "How should monthly average spending be calculated?",
+      "options": [
+        "Complete months only, alongside all monthly totals",
+        "All covered months, including partial months"
+      ],
+      "recommended_default": "Complete months only, alongside all monthly totals"
+    },
+    {
+      "id": "D2",
+      "question": "How should income fill budget buckets?",
+      "options": [
+        "Manual allocation",
+        "Priority order",
+        "Percentage allocation"
+      ],
+      "recommended_default": "Manual allocation"
+    },
+    {
+      "id": "D3",
+      "question": "How should bucket balances and overspending roll forward?",
+      "options": [
+        "Carry balances into the next month",
+        "Reset balances each month",
+        "Different treatment for positive and negative balances"
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What should version 1 deliver beyond importing all supplied exports?",
+      "options": [
+        "Imports first",
+        "Imports, classification and retrospective analysis",
+        "All four steps including budgeting and allocation"
+      ]
+    }
+  ],
+  "implementation_authorized": true,
+  "status": "Bounded import implementation; later roadmap choices remain open.",
+  "user_outcome_evidence": {
+    "start": "Owner supplies YTD 2026 exports for included accounts and uses Excel.",
+    "success": "Owner imports and classifies the history, understands monthly spending, and later allocates income to budgets.",
+    "failure_recovery": "Plan covers incomplete exports, uncertain classification, empty/unreadable inputs and retry without unapproved blockers.",
+    "quality": "Correct arithmetic, traceability, readable Excel tables and usable manual review; layout thresholds and Excel compatibility remain unspecified.",
+    "verification": "Import slice: synthetic tests and browser flow checks. Later roadmap verification not run."
+  },
+  "documentation_assessment": {
+    "baseline": "README and standing-rule AGENTS.md only; no plan or implementation.",
+    "change": "README links to one canonical plan and its matching machine-readable artifact.",
+    "limitation": "No timing or agent-efficiency improvement is claimed."
+  },
+  "implementation_scope": "Step 1 local webapp import, persistence, account identification and CSV export only."
+}

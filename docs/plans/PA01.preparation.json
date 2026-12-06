@@ -1,0 +1,230 @@
+{
+  "milestone_id": "PA01",
+  "plan_sha256": "88ea5a13487843d549f2890f592f0f2a9b048ab856ab4a9556c6326a58b83567",
+  "base_revision": "9af90b2c928136c8e5d335493004a5932ad2eff4",
+  "implementation_branch": "docs/explicit-approval-for-action-blockers",
+  "validation_commands": [
+    "node --test",
+    "node --check server.mjs",
+    "node --check web/app.js",
+    "Private in-memory parsing of supplied exports against independent counts and decimal sums",
+    "Browser smoke: upload, persistence, reimport, filters, source details, undo and export at 1440px and 390px"
+  ],
+  "handoff_instructions": [
+    "Build reusable local webapp, not a one-off populated register.",
+    "Real transaction data and account identifiers remain outside tracked files; use synthetic fixtures.",
+    "No blocking validation, mandatory confirmation, file-type rejection, duplicate suppression or disabled actions.",
+    "All unknown rows are retained with original fields and issue descriptions.",
+    "Later classification automation, averages and budgeting remain out of this slice; Nadrat outgoing-payment classification is already approved.",
+    "No merge, hosted deployment or persistent service activation."
+  ],
+  "open_questions": [],
+  "file_changes": [
+    {
+      "path": "package.json",
+      "operation": "create",
+      "implementation": "Dependency-free Node application commands.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "server.mjs",
+      "operation": "create",
+      "implementation": "Loopback web server and import/register/CSV export/undo endpoints.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "lib/import-csv.mjs",
+      "operation": "create",
+      "implementation": "Quoted CSV parser and three format adapters, retaining raw rows, issue flags and all duplicates.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "lib/register-store.mjs",
+      "operation": "create",
+      "implementation": "Serialized atomic persistence outside source checkout; append every row and undo individual imports.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "lib/export-csv.mjs",
+      "operation": "create",
+      "implementation": "Excel-readable register export with traceability and safe literal text.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "web/index.html",
+      "operation": "create",
+      "implementation": "Accessible import, file history and register UI.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "web/app.js",
+      "operation": "create",
+      "implementation": "Multi-file drop/picker, direct import, feedback, filters, source inspection and export.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "web/styles.css",
+      "operation": "create",
+      "implementation": "Compact responsive layout and stable reserved feedback space.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "scripts/start.ps1",
+      "operation": "create",
+      "implementation": "Launch using installed Node without dependency installation or background service.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "Start-PersonalAccounting.cmd",
+      "operation": "create",
+      "implementation": "Double-click local launcher.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "tests/import.test.mjs",
+      "operation": "create",
+      "implementation": "Synthetic quoting, signs, Nadrat, malformed/unknown rows and duplicate tests.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "tests/store.test.mjs",
+      "operation": "create",
+      "implementation": "Synthetic persistence, concurrency, reimport, export and undo tests.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "tests/server.test.mjs",
+      "operation": "create",
+      "implementation": "HTTP flow tests with synthetic temporary data.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "README.md",
+      "operation": "modify",
+      "implementation": "Launch, data location, Excel CSV export, development map and tests.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "docs/plans/PA01.md",
+      "operation": "modify",
+      "implementation": "Record reusable drag-and-drop local webapp direction; retain later stages.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    },
+    {
+      "path": "docs/plans/PA01.json",
+      "operation": "modify",
+      "implementation": "Record bounded import implementation authority.",
+      "verification": [
+        "Run applicable focused behavioral checks or inspect documented routes."
+      ]
+    }
+  ],
+  "user_outcome": {
+    "start": "Owner drops CSVs into the local app.",
+    "success": "Every source row appends to a persisted register with Excel CSV download.",
+    "recovery": "Issues and duplicate candidates are advisory; undo targets one import; persistence failures preserve saved data.",
+    "layout": "Import action and feedback in first useful viewport at desktop and narrow widths; register scrolls locally; feedback uses reserved space.",
+    "evidence": "Pending implementation."
+  },
+  "authority": "Owner asked for process to import files and create register, then a simple drag-and-drop webapp.",
+  "original_plan_sha256": "531223d71bcd4d661b209d663579877ad8237cd292873871d425824fc8d81b00",
+  "reconciliation": "Owner selected local webapp import and required Account in every row; plan refreshed for this bounded scope.",
+  "discover_followup": {
+    "request": "Add support for the supplied Discover CSV export.",
+    "source_revision": "73f92a485a9328bf3c88952f3db8dacc0ff0f5bc",
+    "previous_plan_sha256": "858b3d5e80fc1019130ade7e5c4b3edea423e89e03946d2248f008f70b9c7490",
+    "files": [
+      "lib/import-csv.mjs",
+      "tests/import.test.mjs",
+      "tests/server.test.mjs",
+      "README.md",
+      "docs/plans/PA01.md",
+      "docs/plans/PA01.preparation.json"
+    ],
+    "scope": "Discover header/date/sign/category mapping, default editable account label, synthetic regressions, and format documentation. No saved-register migration or action blockers.",
+    "verification": "20 focused tests passed; real export compared row by row in memory against independent CSV and Decimal parsing."
+  },
+  "review_fix_followup": {
+    "source_revision": "239224c269fcc9654c9ddd7dcaceb573815bdd5a",
+    "authority": "Owner request: Fix the issues you found.",
+    "findings": [
+      "R1 separate-instance overwrite",
+      "R2 unknown amount shown as zero",
+      "R3 one file failure cancels batch",
+      "R4 stale refresh",
+      "R5 account-label focus loss"
+    ],
+    "files": [
+      "lib/register-store.mjs",
+      "lib/import-csv.mjs",
+      "web/app.js",
+      "web/styles.css",
+      "server.mjs",
+      "tests/store.test.mjs",
+      "tests/import.test.mjs",
+      "tests/server.test.mjs",
+      "scripts/check-browser.mjs",
+      "README.md",
+      "docs/plans/PA01.md",
+      "docs/plans/PA01.preparation.json"
+    ],
+    "implementation": "Use independent immutable JSON operation files with atomic publication and deterministic replay. Convert version-1 register.json once into the canonical version-2 initial-state history record; retain original bytes for recovery without an ongoing legacy reader or fallback. Preserve readable uploads, unknown amounts, latest UI state, and keyed editable account rows.",
+    "constraints": [
+      "No cross-process lock, single-instance refusal, new blocking validation, disabled action, mandatory confirmation or duplicate suppression.",
+      "Do not change the real data folder.",
+      "Retain Discover support and other adapters.",
+      "No merge, deployment or service activation."
+    ],
+    "verification": [
+      "Failing-then-passing regression for malformed debit/credit and independent app writers.",
+      "Synthetic one-time conversion, preserved IDs/manual choices/source bytes, restart, interrupted conversion/publication, concurrent initial readers and rename/undo checks.",
+      "Committed browser regressions for mixed file reads, stale GET responses, account-label typing, long error messages, and normal import/export.",
+      "Existing suite and scoped code/diff checks."
+    ],
+    "previous_plan_sha256": "14e90885888dea0d9e2a13ccd26d7ffd6423827531711f44a5266047e8a1b981",
+    "verification_result": "Five failures reproduced before correction. Final parser/store/HTTP suite: 29 passed. Committed Chrome browser suite: 4 passed. Existing IDs, manual classifications, source bytes and relationships survive one-time conversion; concurrent initialization, interrupted conversion/publication and retry pass. Twelve successful concurrent HTTP imports remain saved. All checks use synthetic data only; the real register is unchanged.",
+    "shared_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "shared_documents": [
+      {
+        "path": "docs/agent-workflows/fix.md",
+        "blob": "e95f8ad2b992e349cbfba12b1d4d28a9bd8eac17",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "blob": "804dd7bc48aa67899aeb8f18a136910b9badd870",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      }
+    ]
+  }
+}

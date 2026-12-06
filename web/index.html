@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Accounting</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#register">Skip to register</a>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">pa</span><span>Personal Accounting</span></div>
+    <span class="local-label">Saved on this computer</span>
+  </header>
+  <main>
+    <section class="import-section" aria-labelledby="import-heading">
+      <div class="section-heading">
+        <div><h1 id="import-heading">Import transactions</h1><p>Drop your account exports here. Every row is kept.</p></div>
+        <a class="button secondary" href="/api/export" download>Export for Excel</a>
+      </div>
+      <div id="drop-zone" class="drop-zone">
+        <div class="drop-copy">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10h8l3 3h9v13H6zM16 4v12m-4-8 4-4 4 4" /></svg>
+          <div><strong>Drop CSV files</strong><span>One account or several. Choose multiple files together.</span></div>
+        </div>
+        <button id="choose-files" class="button primary" type="button">Choose files</button>
+        <input id="file-input" type="file" multiple hidden aria-label="Account export files">
+      </div>
+      <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">Loading saved register…</div>
+    </section>
+
+    <section id="register" class="register-section" aria-labelledby="register-heading" tabindex="-1">
+      <div class="register-heading">
+        <h2 id="register-heading">Register <span id="row-count" class="count">0 transactions</span></h2>
+        <span id="review-count" class="review-count"></span>
+      </div>
+      <div class="filters">
+        <div class="field search-field"><label for="search">Search</label><input id="search" type="search" placeholder="Description, account, or source file"></div>
+        <div class="field"><label for="account-filter">Account</label><select id="account-filter"><option value="">All accounts</option></select></div>
+        <div class="field"><label for="notes-filter">Show</label><select id="notes-filter"><option value="">All transactions</option><option value="issues">With import notes</option><option value="duplicates">Possible duplicates</option></select></div>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="Transaction register, scroll horizontally for all columns">
+        <table class="register-table">
+          <thead><tr>
+            <th scope="col"><button id="sort-date" class="sort-button" type="button">Date <span>newest</span></button></th>
+            <th scope="col">Account</th><th scope="col">Description</th>
+            <th scope="col" class="amount">Amount ($)</th><th scope="col">Classification</th>
+            <th scope="col">Import notes</th><th scope="col"><span class="sr-only">Source details</span></th>
+          </tr></thead>
+          <tbody id="transaction-rows"></tbody>
+        </table>
+        <div id="empty-state" class="empty-state"><strong>Your register starts here</strong><p>Drop your CSV exports above to bring all your accounts together.</p></div>
+      </div>
+      <div class="register-footer"><span id="visible-count">0 rows</span><span>Inflow is positive. Outflow is negative.</span></div>
+    </section>
+
+    <details id="import-history" class="import-history">
+      <summary>Import history <span id="file-count">0 files</span></summary>
+      <p class="history-help">Rename an account label here to update its imported transactions. Original account identifiers stay with each row.</p>
+      <div class="table-scroll"><table class="history-table">
+        <thead><tr><th scope="col">File</th><th scope="col">Account label</th><th scope="col">Rows</th><th scope="col">Transaction dates</th><th scope="col">Notes</th><th scope="col">Actions</th></tr></thead>
+        <tbody id="import-rows"></tbody>
+      </table></div>
+      <p id="empty-history">No files imported yet.</p>
+    </details>
+  </main>
+</body>
+</html>
