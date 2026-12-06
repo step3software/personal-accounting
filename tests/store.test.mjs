@@ -201,3 +201,13 @@ test('an interrupted initial conversion preserves the original and can resume sa
   assert.equal(migrated.imports[0].originalBase64, normalized.file.originalBase64);
   assert.equal(await fs.readFile(store.filename, 'utf8'), original);
 });
+
+test('workbook path survives reopening without changing transaction IDs or classifications', async t => {
+  const store = await fixture(t);
+  await store.importFiles([upload()]);
+  const before = await store.read();
+  await store.setWorkbookPath('C:\\Synthetic\\Review.xlsx');
+  const after = await new RegisterStore(store.directory).read();
+  assert.equal(after.workbookPath, 'C:\\Synthetic\\Review.xlsx');
+  assert.deepEqual(after.transactions, before.transactions);
+});

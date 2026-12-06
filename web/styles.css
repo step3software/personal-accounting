@@ -104,3 +104,10 @@ summary span { font-weight: 400; color: var(--muted); margin-inline-start: 10px;
   .register-footer { padding: 12px 16px; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+.export-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.workbook-settings { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+.workbook-settings summary { display: inline-block; padding: 0; font-weight: 400; text-decoration: underline; }
+.workbook-settings input { max-width: 900px; }
+.workbook-settings label { margin-top: 8px; }
+.workbook-settings p { margin-top: 4px; }

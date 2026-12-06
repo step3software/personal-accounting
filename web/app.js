@@ -301,3 +301,22 @@ refresh().then(applied => {
 }).catch(error => {
   if (operationSequence === 0) feedback(error.message + ' Reload to try reading the saved register again.', true);
 });
+
+$('#workbook-path').addEventListener('input', event => { event.target.dataset.dirty = 'true'; });
+api('/api/workbook').then(result => {
+  if ($('#workbook-path').dataset.dirty !== 'true') $('#workbook-path').value = result.filename;
+}).catch(() => {}); // The update action still works with the default path if this read fails.
+$('#update-workbook').addEventListener('click', async () => {
+  const operation = ++operationSequence;
+  const filename = $('#workbook-path').value;
+  feedback('Updating the Excel workbook from the saved register...');
+  try {
+    const result = await api('/api/workbook', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename }),
+    });
+    if ($('#workbook-path').value === filename) $('#workbook-path').value = result.filename;
+    if (operation === operationSequence) feedback('Updated Excel: ' + result.transactions.toLocaleString() + (result.transactions === 1 ? ' transaction, ' : ' transactions, ') + result.rules + ' rules, ' + result.matches.toLocaleString() + ' matches. ' + (result.unresolvedRules ? result.unresolvedRules + ' rules have notes. ' : '') + result.filename);
+  } catch (error) {
+    if (operation === operationSequence) feedback(error.message, true);
+  }
+});

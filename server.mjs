@@ -5,6 +5,7 @@ import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { RegisterStore, registerView } from './lib/register-store.mjs';
 import { exportRegisterCsv } from './lib/export-csv.mjs';
+import { WorkbookUpdater, defaultWorkbookPath } from './lib/update-workbook.mjs';
 
 const webDirectory = fileURLToPath(new URL('./web/', import.meta.url));
 const defaultDataDirectory = () => path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'PersonalAccounting');
@@ -20,7 +21,7 @@ function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-export function createApp({ dataDirectory = defaultDataDirectory() } = {}) {
+export function createApp({ dataDirectory = defaultDataDirectory(), workbookUpdater = new WorkbookUpdater() } = {}) {
   const store = new RegisterStore(dataDirectory);
   return http.createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
@@ -39,6 +40,16 @@ export function createApp({ dataDirectory = defaultDataDirectory() } = {}) {
         const id = decodeURIComponent(url.pathname.slice('/api/imports/'.length));
         const result = await store.undoImport(id);
         json(response, 200, { ...result, register: registerView(await store.read()) });
+      } else if (request.method === 'GET' && url.pathname === '/api/workbook') {
+        const register = await store.read();
+        json(response, 200, { filename: register.workbookPath || defaultWorkbookPath() });
+      } else if (request.method === 'POST' && url.pathname === '/api/workbook') {
+        const input = await body(request);
+        const register = await store.read();
+        const filename = path.resolve(input.filename || register.workbookPath || defaultWorkbookPath());
+        await store.setWorkbookPath(filename);
+        try { json(response, 200, await workbookUpdater.update({ filename, register: await store.read() })); }
+        catch (error) { json(response, 500, { error: error.message }); }
       } else if (request.method === 'GET' && url.pathname === '/api/export') {
         const csv = exportRegisterCsv((await store.read()).transactions);
         response.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="personal-accounting-register.csv"', 'Cache-Control': 'no-store' });
