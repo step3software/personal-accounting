@@ -1,6 +1,6 @@
 {
   "milestone_id": "PA01",
-  "plan_sha256": "858b3d5e80fc1019130ade7e5c4b3edea423e89e03946d2248f008f70b9c7490",
+  "plan_sha256": "14e90885888dea0d9e2a13ccd26d7ffd6423827531711f44a5266047e8a1b981",
   "base_revision": "9af90b2c928136c8e5d335493004a5932ad2eff4",
   "implementation_branch": "docs/explicit-approval-for-action-blockers",
   "validation_commands": [
@@ -158,5 +158,20 @@
   },
   "authority": "Owner asked for process to import files and create register, then a simple drag-and-drop webapp.",
   "original_plan_sha256": "531223d71bcd4d661b209d663579877ad8237cd292873871d425824fc8d81b00",
-  "reconciliation": "Owner selected local webapp import and required Account in every row; plan refreshed for this bounded scope."
+  "reconciliation": "Owner selected local webapp import and required Account in every row; plan refreshed for this bounded scope.",
+  "discover_followup": {
+    "request": "Add support for the supplied Discover CSV export.",
+    "source_revision": "73f92a485a9328bf3c88952f3db8dacc0ff0f5bc",
+    "previous_plan_sha256": "858b3d5e80fc1019130ade7e5c4b3edea423e89e03946d2248f008f70b9c7490",
+    "files": [
+      "lib/import-csv.mjs",
+      "tests/import.test.mjs",
+      "tests/server.test.mjs",
+      "README.md",
+      "docs/plans/PA01.md",
+      "docs/plans/PA01.preparation.json"
+    ],
+    "scope": "Discover header/date/sign/category mapping, default editable account label, synthetic regressions, and format documentation. No saved-register migration or action blockers.",
+    "verification": "20 focused tests passed; real export compared row by row in memory against independent CSV and Decimal parsing."
+  }
 }

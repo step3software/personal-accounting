@@ -84,3 +84,34 @@ test('empty files retain a file record; numeric zeros and leap/date boundaries a
   assert.equal(isoDate('02/29/2026'), null);
   assert.equal(isoDate('12/31/2026'), '2026-12-31');
 });
+
+test('Discover layout maps dates and charge/payment signs while retaining categories and source', () => {
+  const text = 'Trans. Date,Post Date,Description,Amount,Category\n01/02/2026,01/05/2026,"Synthetic shop, North",25.10,Merchandise\n01/06/2026,01/07/2026,Synthetic payment,-20.00,Payments and Credits\n01/08/2026,01/09/2026,Synthetic refund,-5.10,Payments and Credits\n';
+  const result = normalize(text, 'renamed-export.csv');
+  const rows = result.transactions;
+  assert.equal(result.file.layout, 'discover-card');
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows.map(row => row.amountCents), [-2510, 2000, 510]);
+  assert.deepEqual(rows.map(row => row.account), ['Discover', 'Discover', 'Discover']);
+  assert.equal(rows[0].sourceAccount, 'Discover');
+  assert.equal(rows[0].date, '2026-01-02');
+  assert.equal(rows[0].postedDate, '2026-01-05');
+  assert.equal(rows[0].description, 'Synthetic shop, North');
+  assert.equal(rows[0].bankCategory, 'Merchandise');
+  assert.equal(rows[0].rawAmount, '25.10');
+  assert.deepEqual(rows[0].issues, []);
+  assert.match(result.file.issues.join(' '), /Account number is not included/);
+  assert.equal(Buffer.from(result.file.originalBase64, 'base64').toString(), text);
+});
+
+test('Discover malformed dates and amounts remain rows with advisory notes', () => {
+  const result = normalize('Trans. Date,Post Date,Description,Amount,Category\n02/30/2026,03/01/2026,Synthetic unresolved,unreadable,Other\n01/02/2026,01/03/2026,Synthetic blank,,Other\n', 'discover.csv');
+  assert.equal(result.transactions.length, 2);
+  assert.equal(result.transactions[0].date, null);
+  assert.equal(result.transactions[0].postedDate, '2026-03-01');
+  assert.equal(result.transactions[0].amountCents, null);
+  assert.equal(result.transactions[1].amountCents, null);
+  assert.equal(result.transactions[0].raw.Amount, 'unreadable');
+  assert.match(result.transactions[0].issues.join(' '), /Date could not be interpreted/);
+  assert.match(result.transactions[0].issues.join(' '), /Amount unresolved/);
+});

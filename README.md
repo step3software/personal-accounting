@@ -39,6 +39,9 @@ The importer recognizes these export layouts:
 | Bank export with Full description and Daily Posted Balance | Account identifier in an acct_<identifier> filename | Signed Amount, including currency symbols and parenthesized negatives |
 | Card export with Debit, Credit and Card No. | Card No. on each row | Credit minus Debit |
 | Card activity with Card Member and Account # | Account # on each row; Card Member retained separately | Positive card charges become negative register amounts |
+| Discover export with Trans. Date and Post Date | Discover by default; this export does not supply an account number | Positive charges become outflows; negative payments/credits become inflows |
+
+Discover transaction and posting dates are mapped separately, and the original category and amount are retained. You can rename the default Discover label in Import history without changing original source values.
 
 No account name is required to import. Missing identifiers receive an explicit unidentified label. A cardholder name does not establish whether an account is joint or individual; supplied rows are not excluded based on the cardholder.
 

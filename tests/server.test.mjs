@@ -35,3 +35,30 @@ test('HTTP import, account rename, source inspection, export, repeated import an
   assert.equal(remaining.transactions.length, 1);
   assert.equal(remaining.transactions[0].account, 'Joint account');
 });
+
+test('Discover HTTP import retains account, posting date and signed amounts through CSV export', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'accounting-discover-test-'));
+  const server = createApp({ dataDirectory: directory });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    await fs.rm(directory, { recursive: true, force: true });
+  });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const csv = 'Trans. Date,Post Date,Description,Amount,Category\n01/02/2026,01/04/2026,Synthetic purchase,32.10,Merchandise\n01/05/2026,01/06/2026,Synthetic payment,-32.10,Payments and Credits\n';
+  const response = await fetch(base + '/api/import', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ files: [{ name: 'discover.csv', base64: Buffer.from(csv).toString('base64') }] }),
+  });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.addedRows, 2);
+  assert.equal(result.register.imports[0].layout, 'discover-card');
+  assert.deepEqual(result.register.transactions.map(row => row.amountCents), [-3210, 3210]);
+  assert.equal(result.register.transactions[0].account, 'Discover');
+  assert.equal(result.register.transactions[0].postedDate, '2026-01-04');
+  const exported = await (await fetch(base + '/api/export')).text();
+  assert.match(exported, /"2026-01-02","2026-01-04","Discover","Discover"/);
+  assert.match(exported, /"-32.10"/);
+  assert.match(exported, /"32.10"/);
+});
