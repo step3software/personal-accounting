@@ -2,6 +2,8 @@ const $ = selector => document.querySelector(selector);
 let register = { imports: [], transactions: [] };
 let newestFirst = true;
 let operationSequence = 0;
+let refreshSequence = 0;
+const importRowsById = new Map();
 const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function element(tag, text, className) {
@@ -14,6 +16,7 @@ function element(tag, text, className) {
 function feedback(message, error = false) {
   $('#feedback').textContent = message;
   $('#feedback').classList.toggle('error', error);
+  $('#feedback').tabIndex = error ? 0 : -1;
 }
 
 async function api(url, options = {}) {
@@ -24,15 +27,21 @@ async function api(url, options = {}) {
 }
 
 async function refresh() {
-  register = await api('/api/register');
+  const request = ++refreshSequence;
+  const latest = await api('/api/register');
+  if (request !== refreshSequence) return false;
+  register = latest;
   render();
+  return true;
 }
 
 function readFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    const failed = () => reject(new Error(file.name + ': could not read this file'));
     reader.onload = () => resolve({ name: file.name, base64: String(reader.result).split(',')[1] || '' });
-    reader.onerror = () => reject(new Error('Could not read a selected file. The saved register is unchanged.'));
+    reader.onerror = failed;
+    reader.onabort = failed;
     reader.readAsDataURL(file);
   });
 }
@@ -42,25 +51,41 @@ async function importFiles(fileList) {
   if (!files.length) return;
   const operation = ++operationSequence;
   feedback('Reading ' + files.length + (files.length === 1 ? ' file…' : ' files…'));
+  const failures = [];
   try {
-    const uploads = await Promise.all(files.map(readFile));
-    if (operation === operationSequence) feedback('Importing ' + files.length + (files.length === 1 ? ' file…' : ' files…'));
+    const reads = await Promise.allSettled(files.map(readFile));
+    const uploads = [];
+    for (const read of reads) {
+      if (read.status === 'fulfilled') uploads.push(read.value);
+      else failures.push(read.reason.message);
+    }
+    if (!uploads.length) {
+      if (operation === operationSequence) feedback('No files imported. ' + failures.join('; ') + '.', true);
+      return;
+    }
+    if (operation === operationSequence) feedback('Importing ' + uploads.length + (uploads.length === 1 ? ' file…' : ' files…'));
     const result = await api('/api/import', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: uploads }),
     });
     await refresh();
     if (operation === operationSequence) {
       const added = new Set(result.imported);
-      const importedRows = register.transactions.filter(row => added.has(row.importId));
+      const importedRows = result.register.transactions.filter(row => added.has(row.importId));
       const duplicates = importedRows.filter(row => row.duplicateOf).length;
       const issues = importedRows.filter(row => row.issues.length).length;
-      let message = 'Added ' + result.addedRows.toLocaleString() + ' transactions from ' + files.length + (files.length === 1 ? ' file.' : ' files.');
+      let message = 'Added ' + result.addedRows.toLocaleString()
+        + (result.addedRows === 1 ? ' transaction' : ' transactions')
+        + ' from ' + uploads.length + (uploads.length === 1 ? ' file.' : ' files.');
       if (duplicates) message += ' ' + duplicates + ' possible duplicates kept.';
       if (issues) message += ' ' + issues + ' rows have import notes.';
-      feedback(message);
+      if (failures.length) message += ' Read failures: ' + failures.join('; ') + '.';
+      feedback(message, failures.length > 0);
     }
   } catch (error) {
-    if (operation === operationSequence) feedback(error.message, true);
+    if (operation === operationSequence) {
+      const readFailures = failures.length ? ' Read failures: ' + failures.join('; ') + '.' : '';
+      feedback(error.message + readFailures, true);
+    }
   }
 }
 
@@ -152,30 +177,78 @@ function renderTransactions() {
   }
 }
 
+function createImportRow(file) {
+  const row = element('tr');
+  const fileCell = element('td', file.name);
+  const accountCell = element('td');
+  const input = element('input');
+  input.type = 'text';
+  input.value = file.accountLabel;
+  input.setAttribute('aria-label', 'Account label for ' + file.name);
+  input.addEventListener('input', () => { input.dataset.dirty = 'true'; });
+  input.addEventListener('change', async () => {
+    const accountLabel = input.value;
+    const operation = ++operationSequence;
+    try {
+      await api('/api/imports/' + file.id, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountLabel }),
+      });
+      if (input.value === accountLabel) delete input.dataset.dirty;
+      await refresh();
+      if (operation === operationSequence) feedback('Account label saved. Original identifiers retained.');
+    } catch (error) {
+      if (operation === operationSequence) feedback(error.message, true);
+    }
+  });
+  accountCell.append(input);
+  const countCell = element('td', undefined, 'amount');
+  const datesCell = element('td');
+  const notesCell = element('td');
+  const actions = element('td', undefined, 'actions');
+  const original = element('a', 'Original', 'plain-button');
+  original.href = '/api/source/' + file.id;
+  original.download = file.name;
+  const undo = element('button', 'Undo import', 'plain-button');
+  undo.type = 'button';
+  undo.addEventListener('click', async () => {
+    const operation = ++operationSequence;
+    try {
+      const result = await api('/api/imports/' + file.id, { method: 'DELETE' });
+      await refresh();
+      if (operation === operationSequence) {
+        feedback('Import undone. ' + result.removedRows + ' rows removed. Reimport the source file to add them again.');
+      }
+    } catch (error) {
+      if (operation === operationSequence) feedback(error.message, true);
+    }
+  });
+  actions.append(original, undo);
+  row.append(fileCell, accountCell, countCell, datesCell, notesCell, actions);
+  return { row, input, countCell, datesCell, notesCell };
+}
+
 function renderImports() {
   const tbody = $('#import-rows');
-  tbody.replaceChildren();
-  for (const file of [...register.imports].reverse()) {
+  const focused = document.activeElement;
+  const selection = focused instanceof HTMLInputElement
+    ? [focused.selectionStart, focused.selectionEnd] : null;
+  const currentIds = new Set();
+  for (const [index, file] of [...register.imports].reverse().entries()) {
+    currentIds.add(file.id);
+    let view = importRowsById.get(file.id);
+    if (!view) {
+      view = createImportRow(file);
+      importRowsById.set(file.id, view);
+    }
     const rows = register.transactions.filter(row => row.importId === file.id);
-    const tr = element('tr');
-    tr.append(element('td', file.name));
-    const accountCell = element('td');
-    const input = element('input');
-    input.type = 'text'; input.value = file.accountLabel;
-    input.placeholder = [...new Set(rows.map(row => row.sourceAccount))].join(', ') || 'Account label';
-    input.setAttribute('aria-label', 'Account label for ' + file.name);
-    input.addEventListener('change', async () => {
-      try {
-        await api('/api/imports/' + file.id, {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountLabel: input.value }),
-        });
-        await refresh(); feedback('Account label saved. Original identifiers retained.');
-      } catch (error) { feedback(error.message, true); }
-    });
-    accountCell.append(input); tr.append(accountCell);
-    tr.append(element('td', rows.length.toLocaleString(), 'amount'));
+    if (document.activeElement !== view.input && view.input.dataset.dirty !== 'true') {
+      if (view.input.value !== file.accountLabel) view.input.value = file.accountLabel;
+    }
+    view.input.placeholder = [...new Set(rows.map(row => row.sourceAccount))].join(', ') || 'Account label';
+    view.countCell.textContent = rows.length.toLocaleString();
     const dates = rows.map(row => row.date).filter(Boolean).sort();
-    tr.append(element('td', dates.length ? formatDate(dates[0]) + ' – ' + formatDate(dates.at(-1)) : 'No interpreted dates'));
+    view.datesCell.textContent = dates.length
+      ? formatDate(dates[0]) + ' – ' + formatDate(dates.at(-1)) : 'No interpreted dates';
     const notes = [];
     if (file.repeatedFile) notes.push('Same file imported again; all rows kept.');
     const duplicateCount = rows.filter(row => row.duplicateOf).length;
@@ -183,20 +256,16 @@ function renderImports() {
     const issueCount = rows.filter(row => row.issues.length).length;
     if (issueCount) notes.push(issueCount + ' rows with import notes.');
     notes.push(...file.issues);
-    tr.append(element('td', notes.join(' ')));
-    const actions = element('td', undefined, 'actions');
-    const original = element('a', 'Original', 'plain-button');
-    original.href = '/api/source/' + file.id; original.download = file.name;
-    actions.append(original);
-    const undo = element('button', 'Undo import', 'plain-button');
-    undo.type = 'button';
-    undo.addEventListener('click', async () => {
-      try {
-        const result = await api('/api/imports/' + file.id, { method: 'DELETE' });
-        await refresh(); feedback('Import undone. ' + result.removedRows + ' rows removed. Reimport the source file to add them again.');
-      } catch (error) { feedback(error.message, true); }
-    });
-    actions.append(undo); tr.append(actions); tbody.append(tr);
+    view.notesCell.textContent = notes.join(' ');
+    const existing = tbody.children[index] ?? null;
+    if (existing !== view.row) tbody.insertBefore(view.row, existing);
+  }
+  for (const [id, view] of importRowsById) {
+    if (!currentIds.has(id)) { view.row.remove(); importRowsById.delete(id); }
+  }
+  if (focused instanceof HTMLInputElement && focused.isConnected && document.activeElement !== focused) {
+    focused.focus({ preventScroll: true });
+    if (selection) focused.setSelectionRange(...selection);
   }
   $('#file-count').textContent = register.imports.length + (register.imports.length === 1 ? ' file' : ' files');
   $('#empty-history').hidden = register.imports.length > 0;
@@ -227,4 +296,8 @@ $('#sort-date').addEventListener('click', () => {
   $('#sort-date span').textContent = newestFirst ? 'newest' : 'oldest';
   renderTransactions();
 });
-refresh().then(() => feedback('Ready to import.')).catch(error => feedback(error.message + ' Reload to try reading the saved register again.', true));
+refresh().then(applied => {
+  if (applied && operationSequence === 0) feedback('Ready to import.');
+}).catch(error => {
+  if (operationSequence === 0) feedback(error.message + ' Reload to try reading the saved register again.', true);
+});

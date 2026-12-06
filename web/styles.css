@@ -35,7 +35,7 @@ h2 { font-size: 1.2rem; font-weight: 650; }
 .drop-copy svg { width: 36px; height: 36px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 .drop-copy strong { display: block; font-size: 1.05rem; }
 .drop-copy span { display: block; color: var(--muted); font-size: .925rem; margin-top: 2px; }
-.feedback { margin: 8px 0 18px; height: 48px; font-size: .925rem; color: var(--muted); overflow-wrap: anywhere; }
+.feedback { overflow-y: auto; margin: 8px 0 18px; height: 48px; font-size: .925rem; color: var(--muted); overflow-wrap: anywhere; }
 .feedback.error { color: #9a3027; }
 .register-section { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .register-heading { padding: 18px 20px 8px; }

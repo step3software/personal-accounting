@@ -115,3 +115,17 @@ test('Discover malformed dates and amounts remain rows with advisory notes', () 
   assert.match(result.transactions[0].issues.join(' '), /Date could not be interpreted/);
   assert.match(result.transactions[0].issues.join(' '), /Amount unresolved/);
 });
+
+test('a populated unreadable debit or credit leaves the net amount unresolved', () => {
+  const header = 'Transaction Date,Posted Date,Card No.,Description,Category,Debit,Credit\n';
+  const result = normalize(header +
+    '2026-01-02,2026-01-03,2222,Unknown debit,Other,unreadable,0.00\n' +
+    '2026-01-02,2026-01-03,2222,Unknown credit,Other,0.00,unreadable\n' +
+    '2026-01-02,2026-01-03,2222,Zero debit,Other,0.00,\n' +
+    '2026-01-02,2026-01-03,2222,Blank amounts,Other,,\n', 'synthetic.csv');
+  assert.deepEqual(result.transactions.map(row => row.amountCents), [null, null, 0, null]);
+  assert.equal(result.transactions.length, 4);
+  assert.equal(result.transactions[0].raw.Debit, 'unreadable');
+  assert.match(result.transactions[0].issues.join(' '), /Amount unresolved/);
+  assert.match(result.transactions[1].issues.join(' '), /Credit amount could not be interpreted/);
+});

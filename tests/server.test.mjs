@@ -62,3 +62,32 @@ test('Discover HTTP import retains account, posting date and signed amounts thro
   assert.match(exported, /"-32.10"/);
   assert.match(exported, /"32.10"/);
 });
+
+test('two HTTP app instances sharing a folder retain every successful concurrent import', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'accounting-shared-http-'));
+  const servers = [createApp({ dataDirectory: directory }), createApp({ dataDirectory: directory })];
+  for (const server of servers) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    await Promise.all(servers.map(server => new Promise(resolve => server.close(resolve))));
+    const resolved = path.resolve(directory);
+    if (!resolved.startsWith(path.resolve(os.tmpdir()) + path.sep)
+      || !path.basename(resolved).startsWith('accounting-shared-http-')) throw new Error('Unexpected test path');
+    await fs.rm(resolved, { recursive: true, force: true });
+  });
+  const csv = 'Date,Description,Card Member,Account #,Amount\n01/02/2026,Synthetic purchase,TEST PERSON,-11111,10.00\n';
+  const responses = await Promise.all(Array.from({ length: 12 }, (_, index) => {
+    const server = servers[index % servers.length];
+    return fetch('http://127.0.0.1:' + server.address().port + '/api/import', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: [{ name: 'instance-import-' + index + '.csv', base64: Buffer.from(csv).toString('base64') }] }),
+    });
+  }));
+  assert.ok(responses.every(response => response.status === 200));
+  const results = await Promise.all(responses.map(response => response.json()));
+  assert.equal(results.reduce((total, result) => total + result.addedRows, 0), 12);
+  const base = 'http://127.0.0.1:' + servers[0].address().port;
+  const saved = await (await fetch(base + '/api/register')).json();
+  assert.equal(saved.imports.length, 12);
+  assert.equal(saved.transactions.length, 12);
+  assert.equal(new Set(saved.transactions.map(row => row.id)).size, 12);
+});

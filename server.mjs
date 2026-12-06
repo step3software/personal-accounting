@@ -73,6 +73,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const server = createApp({ dataDirectory });
   server.listen(port, '127.0.0.1', () => {
     console.log('Personal Accounting: http://127.0.0.1:' + server.address().port);
-    console.log('Local data: ' + path.join(dataDirectory, 'register.json'));
+    console.log('Local data folder: ' + dataDirectory);
   });
 }
