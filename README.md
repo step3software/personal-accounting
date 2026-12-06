@@ -51,7 +51,7 @@ Uninterpretable nonblank debit or credit values leave the transaction amount unr
 
 Repeated imports append all rows again. Possible duplicates and identical files are flagged; nothing is automatically suppressed. **Undo import** removes just the selected import and its rows, without a mandatory confirmation. Reimport its original file to add the rows again.
 
-Money sent to Nadrat is classified **Nadrat** when the outgoing description explicitly identifies Nadrat and a payment/transfer to that recipient. A matching cardholder name alone does not trigger that classification. Monthly spending analysis, budgets and income allocation remain later work.
+Money sent to Nadrat is classified **Nadrat** when the outgoing description explicitly identifies Nadrat and a payment/transfer to that recipient. A matching cardholder name alone does not trigger that classification. Monthly spending is available in Excel. Budgets and income allocation remain later work.
 
 ## Review classification rules in Excel
 
@@ -59,6 +59,7 @@ Click **Update Excel** to create or refresh one workbook directly on disk. The d
 
 | Sheet | Work |
 | --- | --- |
+| Spending | Monthly category totals, two labeled averages, net cash activity and editable reporting sections. |
 | Rules | Edit decisions, categories, review notes, match conditions and Priority. Click the Matches count to jump to its transaction group. |
 | Matches | Inspect every rule/transaction pair, including overlaps. Filter Rule ID to review one rule. |
 | Register | Review source transactions, rule suggestions, editable Manual category and Review note, and formula-driven Final category. |
@@ -70,11 +71,19 @@ Smaller numeric **Priority** values win; worksheet sorting does not change prece
 
 Patterns are case-insensitive regular expressions, one per line (OR). A leading AplPay wrapper and repeated whitespace are normalized only for matching. Direction is any, inflow or outflow. Exact amount is signed dollars: blank means no amount condition; zero means exactly zero. Uninterpretable conditions appear in Rule issue while other rules and all source rows remain available.
 
-Each update reads saved review by stable rule/transaction IDs. If a newer review is saved during the update, it is read again and merged before replacing the workbook. Custom table columns and formulas, renamed managed sheets, and other worksheets are preserved. The app refreshes its four PA_ tables; keep other content outside their growing data areas. Undoing an import removes those source rows at the next refresh; a recovery copy retains the earlier workbook.
+Each update reads saved review by stable rule/transaction IDs. If a newer review is saved during the update, it is read again and merged before replacing the workbook. Custom table columns and formulas, renamed managed sheets, and other worksheets are preserved. The app refreshes its five PA_ tables; keep other content outside their growing data areas. Undoing an import removes those source rows at the next refresh; a recovery copy retains the earlier workbook.
 
 Excel updates a working copy. Only a completed save replaces the original. Existing workbooks get a sibling **.backup-<timestamp>-<id>.xlsx** recovery copy. Failed replacement retains both the original and completed working copy. No persistent Excel process or service is installed.
 
-The personal starter rules and populated workbook stay private. The repository template is empty; new workbooks can start without rules and you can add Rules rows. Excel owns classification review. Its decisions do not change the source register or CSV download. Monthly averages, budgets and allocation remain later work.
+The personal starter rules and populated workbook stay private. The repository template is empty; new workbooks can start without rules and you can add Rules rows. Excel owns classification review. Its decisions do not change the source register or CSV download. Monthly averages are available on Spending. Budgets and allocation remain later work.
+
+## Review monthly spending
+
+Spending uses Final category and signed amounts from Register. It shows twelve monthly columns for the latest transaction year, YTD totals, an average from January through the month before the latest observed month, and an average through the latest observed month. Headers and denominator cells name both periods. Months without category activity count as zero. January has no earlier-month average; an empty register has no average. Observed dates do not establish full account coverage; inspect Imports for each account range.
+
+Spending is positive outward. Credits reduce their spending category. Income, financing and transfers are positive inward. Mortgage and loan repayments are cash-budget spending; Nadrat stays spending. Unclassified outflows are included in the spending total, while unclassified inflows remain separate. All source rows remain in Register, including possible duplicates and missing dates/amounts.
+
+Edit Section beside a category to change reporting: Spending, Income, Financing or Transfers. Starting sections follow existing transaction types. An unfamiliar section appears in Other sections. Save before Update Excel to preserve choices. New category labels are listed on Update Excel; until then, their net amount appears in Categories added since refresh. Category links open the first transaction. Filter Register by Final category and Date for all contributing rows. No protection or validation list is added.
 
 ## Local data
 
@@ -112,6 +121,7 @@ Set PLAYWRIGHT_MODULE to an installed Playwright package path when it is not on 
 | Append-only import/rename/undo history and reconstructed register | lib/register-store.mjs | tests/store.test.mjs, tests/server.test.mjs |
 | Excel CSV columns and literal text export | lib/export-csv.mjs | tests/store.test.mjs |
 | Rules and connected workbook model | lib/classification-rules.mjs, lib/workbook-model.mjs | tests/rules.test.mjs |
+| Monthly spending, reporting sections and averaging periods | lib/spending-summary.mjs | tests/spending.test.mjs, scripts/check-spending.mjs |
 | Native Excel update and atomic replacement | lib/update-workbook.mjs, scripts/update-workbook.ps1 | tests/workbook.test.mjs, scripts/check-excel.mjs |
 | HTTP entry points and static UI | server.mjs | tests/server.test.mjs |
 | Drop/picker, latest refresh, account editing and source display | web/app.js | scripts/check-browser.mjs |
@@ -119,7 +129,7 @@ Set PLAYWRIGHT_MODULE to an installed Playwright package path when it is not on 
 
 Example trace: **Choose files** in web/app.js posts file bytes to /api/import in server.mjs; normalizeFile assigns each row an account and signed amount; RegisterStore publishes an independent JSON operation; reads replay current-format history for display and export by stable transaction ID.
 
-For the installed Windows/Excel workflow, run node scripts/check-excel.mjs. It uses isolated synthetic workbooks and the actual HTTP update endpoint to verify rule edits, new transactions, manual categories, custom formulas and other sheets. The generic template is authored with scripts/build-workbook-template.mjs and the bundled spreadsheet library, then normalized with the spreadsheets skill formatter (font, middle alignment and four input print roles). That developer tooling is not needed to run the app.
+For the installed Windows/Excel workflow, run node scripts/check-excel.mjs. Run node scripts/check-spending.mjs for independent monthly cash reconciliation, both averages, live edits and reporting preservation. It uses isolated synthetic workbooks and the actual HTTP update endpoint to verify rule edits, new transactions, manual categories, custom formulas and other sheets. The generic template is authored with scripts/build-workbook-template.mjs and the bundled spreadsheet library, then normalized with the spreadsheets skill formatter (font, middle alignment and four input print roles and Spending output role). That developer tooling is not needed to run the app.
 
 - [Project instructions](AGENTS.md)
 - [Roadmap and owner decisions](docs/plans/PA01.md)

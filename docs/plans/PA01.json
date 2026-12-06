@@ -137,5 +137,14 @@
     "change": "README links to one canonical plan and its matching machine-readable artifact.",
     "limitation": "No timing or agent-efficiency improvement is claimed."
   },
-  "implementation_scope": "Existing import slice plus owner-authorized Excel rule/register review. Monthly averages, budgets and allocation remain later work."
+  "implementation_scope": "Existing import slice plus owner-authorized Excel rule/register review. Monthly averages, budgets and allocation remain later work.",
+  "spending_summary_followup": {
+    "authority": "Classification is good enough. Build the spending summary.",
+    "scope_document": "docs/plans/PA01.spending-summary.md",
+    "averages": "Both before-latest-month and through-latest-month averages are visible; no single budgeting basis chosen.",
+    "constraints": [
+      "No classification gate or new action blockers.",
+      "No budgets, allocation, merge or deployment."
+    ]
+  }
 }
