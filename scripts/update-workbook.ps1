@@ -229,7 +229,7 @@ function Write-SpendingPresentation($book, $sheet, $definition) {
             [void]$sheet.Hyperlinks.Add($target, '', [string]$cell.link)
         }
     }
-    $money = '"$"#,##0.00;("$"#,##0.00);"-"'
+    $money = '[>=0.005]"$"#,##0.00;[<=-0.005]("$"#,##0.00);"-";@'
     $sheet.Range('D9:R20').NumberFormat = $money
     $sheet.Range('D9:R21').HorizontalAlignment = -4152
     $sheet.Range('D25:R' + $definition.lastRow).NumberFormat = $money
