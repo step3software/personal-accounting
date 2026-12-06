@@ -11,7 +11,8 @@
       "Review register for unclassified transactions",
       "Monthly spending totals and averages",
       "Monthly budgets and income allocation as step 4",
-      "Reusable local drag-and-drop CSV import process with Account on every transaction and Excel-readable CSV export"
+      "Reusable local drag-and-drop CSV import process with Account on every transaction and Excel-readable CSV export",
+      "Direct updates to one Excel workbook, preserving rule review and manual classifications with per-rule match inspection"
     ],
     "exclude": [
       "Nadrat's individual account transactions",
@@ -69,6 +70,11 @@
       "decision": "Build a reusable import process with a simple drag-and-drop web app, including Account in every row.",
       "origin": "owner",
       "evidence_reference": "Owner corrections and account-field requirement in this chat, December 5, 2026."
+    },
+    {
+      "id": "D6",
+      "decision": "Update one existing Excel workbook directly on disk.",
+      "source": "Owner selection in this chat after requesting spreadsheet rule/match review."
     }
   ],
   "dependencies": [
@@ -131,5 +137,5 @@
     "change": "README links to one canonical plan and its matching machine-readable artifact.",
     "limitation": "No timing or agent-efficiency improvement is claimed."
   },
-  "implementation_scope": "Step 1 local webapp import, persistence, account identification and CSV export only."
+  "implementation_scope": "Existing import slice plus owner-authorized Excel rule/register review. Monthly averages, budgets and allocation remain later work."
 }

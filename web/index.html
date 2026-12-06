@@ -17,7 +17,7 @@
     <section class="import-section" aria-labelledby="import-heading">
       <div class="section-heading">
         <div><h1 id="import-heading">Import transactions</h1><p>Drop your account exports here. Every row is kept.</p></div>
-        <a class="button secondary" href="/api/export" download>Export for Excel</a>
+        <div class="export-actions"><button id="update-workbook" class="button primary" type="button">Update Excel</button><a class="button secondary" href="/api/export" download>Download CSV</a></div>
       </div>
       <div id="drop-zone" class="drop-zone">
         <div class="drop-copy">
@@ -27,6 +27,7 @@
         <button id="choose-files" class="button primary" type="button">Choose files</button>
         <input id="file-input" type="file" multiple hidden aria-label="Account export files">
       </div>
+      <details id="workbook-settings" class="workbook-settings"><summary>Workbook path</summary><label for="workbook-path">Excel workbook on this computer</label><input id="workbook-path" type="text" placeholder="Documents/PersonalAccounting.xlsx"><p>Save your Excel edits before updating. Close the workbook if Windows reports it is in use.</p></details>
       <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">Loading saved register…</div>
     </section>
 

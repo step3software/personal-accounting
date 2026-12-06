@@ -91,3 +91,27 @@ test('two HTTP app instances sharing a folder retain every successful concurrent
   assert.equal(saved.transactions.length, 12);
   assert.equal(new Set(saved.transactions.map(row => row.id)).size, 12);
 });
+
+test('workbook HTTP update remembers its path and keeps imports available after a failed update', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'accounting-workbook-http-'));
+  let calls = 0;
+  const server = createApp({ dataDirectory: directory, workbookUpdater: { update: async ({ filename, register }) => {
+    if (++calls === 1) throw new Error('Synthetic workbook in use. Original preserved.');
+    return { filename, transactions: register.transactions.length, rules: 2, matches: 3, unresolvedRules: 0 };
+  } } });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    const resolved = path.resolve(directory);
+    if (path.dirname(resolved) !== path.resolve(os.tmpdir()) || !path.basename(resolved).startsWith('accounting-workbook-http-')) throw new Error('Unexpected test path');
+    await fs.rm(resolved, { recursive: true, force: true });
+  });
+  const base = 'http://127.0.0.1:' + server.address().port, filename = path.join(directory, 'chosen.xlsx');
+  const update = () => fetch(base + '/api/workbook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename }) });
+  assert.equal((await update()).status, 500);
+  assert.equal((await (await fetch(base + '/api/workbook')).json()).filename, filename);
+  const source = 'Date,Description,Card Member,Account #,Amount\n01/02/2026,Synthetic,TEST,-11111,10.00\n';
+  const imported = await fetch(base + '/api/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: [{ name: 'test.csv', base64: Buffer.from(source).toString('base64') }] }) });
+  assert.equal(imported.status, 200);
+  assert.equal((await (await update()).json()).transactions, 1);
+});

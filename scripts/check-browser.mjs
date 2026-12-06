@@ -17,9 +17,9 @@ after(() => browser.close());
 const csv = 'Date,Description,Card Member,Account #,Amount\n01/02/2026,Synthetic purchase,TEST PERSON,-11111,10.00\n';
 const upload = name => ({ name, mimeType: 'text/csv', buffer: Buffer.from(csv) });
 
-async function fixture(t, initScript) {
+async function fixture(t, initScript, appOptions = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'personal-accounting-browser-'));
-  const server = createApp({ dataDirectory: directory });
+  const server = createApp({ dataDirectory: directory, ...appOptions });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = 'http://127.0.0.1:' + server.address().port;
   const context = await browser.newContext({ viewport: { width: 1440, height: 950 } });
@@ -145,7 +145,7 @@ test('Discover drop, source inspection and Excel export still work without disab
   await page.locator('.source-row dl').waitFor();
   assert.match(await page.locator('.source-row').innerText(), /Post Date/);
   const downloaded = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Export for Excel' }).click();
+  await page.getByRole('link', { name: 'Download CSV' }).click();
   const download = await downloaded;
   assert.match(await fs.readFile(await download.path(), 'utf8'), /"2026-01-02","2026-01-04","Discover","Discover"/);
   for (const width of [1440, 390, 320]) {
@@ -155,4 +155,27 @@ test('Discover drop, source inspection and Excel export still work without disab
     assert.ok((await page.locator('#choose-files').boundingBox()).y < 950);
   }
   assert.equal(await page.locator('[disabled]').count(), 0);
+});
+
+test('Update Excel reports failure, retries and keeps the register usable without disabled actions', async t => {
+  let calls = 0;
+  const workbookUpdater = { update: async ({ filename, register }) => {
+    if (++calls === 1) throw new Error('Workbook in use. Original preserved. Save and close Excel, then retry.');
+    return { filename, transactions: register.transactions.length, rules: 2, matches: 3, unresolvedRules: 0 };
+  } };
+  const { page, state } = await fixture(t, null, { workbookUpdater });
+  await page.locator('#file-input').setInputFiles(upload('synthetic.csv'));
+  await page.getByRole('status').filter({ hasText: 'Added 1 transaction' }).waitFor();
+  await page.locator('#workbook-settings summary').click();
+  await page.locator('#workbook-path').fill('C:\\Synthetic\\Accounting.xlsx');
+  const before = (await page.locator('#register').boundingBox()).y;
+  await page.getByRole('button', { name: 'Update Excel' }).click();
+  await page.getByRole('status').filter({ hasText: 'Original preserved' }).waitFor();
+  assert.equal((await page.locator('#register').boundingBox()).y, before);
+  assert.equal((await state()).transactions.length, 1);
+  assert.equal(await page.locator('[disabled]').count(), 0);
+  await page.getByRole('button', { name: 'Update Excel' }).click();
+  await page.getByRole('status').filter({ hasText: 'Updated Excel: 1 transaction' }).waitFor();
+  assert.equal((await page.locator('#register').boundingBox()).y, before);
+  assert.equal(await page.locator('#workbook-path').inputValue(), 'C:\\Synthetic\\Accounting.xlsx');
 });
