@@ -1,6 +1,6 @@
 {
   "milestone_id": "PA01",
-  "plan_sha256": "4ec44cc8f18465afa949daf0c8163bb51b86b100859a2ffb0b949663b9d04dc8",
+  "plan_sha256": "d6ce721b3d780925652fca46f22a3ad53fc84af0641ad032d8631851ecce65c9",
   "base_revision": "9af90b2c928136c8e5d335493004a5932ad2eff4",
   "implementation_branch": "docs/explicit-approval-for-action-blockers",
   "validation_commands": [
@@ -292,5 +292,63 @@
     ],
     "data_ownership": "Imported source stays in current register history. Workbook owns rule review/manual categories. Working copies and backups preserve original; edits observed during refresh are merged before publication. No reviewed classifications are written into the source register.",
     "performance": "A complete approximately 1,000-row local workbook refresh was measured at about 52 seconds on this Windows/Excel host. No wider performance claim."
+  },
+  "spending_summary_followup": {
+    "authority": "Owner asked to build the spending summary; classification is good enough.",
+    "base_revision": "cfd3acb97ae97aee9969d5ce1da6a01cc388c2ea",
+    "branch": "feat/spending-summary",
+    "pr_base": "feat/excel-rule-review",
+    "source_main": "97720e166516d566551567e52bd1937993d4002d",
+    "scope_document": "docs/plans/PA01.spending-summary.md",
+    "shared_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "shared_documents": [
+      {
+        "path": "AGENTS.md",
+        "blob": "716ef81802d285fe66253ed98119f05500aed5c9",
+        "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+      },
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "blob": "fb468718024f73a1668d51438d64d36d6187135b",
+        "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+      },
+      {
+        "path": "config/repositories.json",
+        "blob": "8d45206dcb487a0025239e98661d5c57f64b75b4",
+        "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+      },
+      {
+        "path": "standards/catalog.json",
+        "blob": "5a0e3fb416bcc48be526fa9e05957683e97bed24",
+        "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+      },
+      {
+        "path": "README.md",
+        "blob": "81fc817794d4609c66805074df64f28d4f24566c",
+        "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+      },
+      {
+        "path": "docs/agent-workflows/feature.md",
+        "blob": "938dc2de4ccdcf2a57e8116e3e3f96131c4b8e92",
+        "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "blob": "00768466fbe5a66ae6ba43e7c29b281185a86900",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "path": "docs/standards/interface-density.md",
+        "blob": "3504a8ee9b47dfcc9f6cf457c6e82af92a35be0a",
+        "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "blob": "804dd7bc48aa67899aeb8f18a136910b9badd870",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      }
+    ],
+    "verification": "46 Node tests passed. Installed Excel rule-review preservation check and financial spending refresh check passed, including independent monthly cash totals, both period denominators, unknown sections, refunds, money movement, manual categories, renamed sheets and custom formula/literal preservation. Real saved workbook reconciled independently across all 1,009 rows; original register inputs/formulas and rule choices retained. Saved style, formula, worksheet-order and error-cache checks passed; summary, categories and monthly views rendered and inspected. Windows Excel 16 and Node 24 verified; other engines not verified. No web UI changes.",
+    "delivery": "Add only Spending to the existing personal workbook; retain original tables and source register. Runtime Update Excel continues to refresh all five tables and reapply saved rules as before. No private financial rows, rules or workbook are published."
   }
 }
