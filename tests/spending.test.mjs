@@ -59,7 +59,7 @@ test('unknown sections, blank categories, missing inputs, wildcard labels and bo
   });
   const row=sheet.rows.find(row=>row[0]==='Food *?');
   assert.equal(row[1],'Owner section');
-  assert.match(row[5].formula,/SUBSTITUTE/);
+  assert.match(row[5].formula,/EXACT/);
   assert.match(value(sheet,'D17').formula,/SUM/);
   assert.match(value(sheet,'D20').formula,/SUMIFS/);
   assert.match(value(sheet,'D21').formula,/COUNT/);

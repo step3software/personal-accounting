@@ -350,5 +350,55 @@
     ],
     "verification": "46 Node tests passed. Installed Excel rule-review preservation check and financial spending refresh check passed, including independent monthly cash totals, both period denominators, unknown sections, refunds, money movement, manual categories, renamed sheets and custom formula/literal preservation. Real saved workbook reconciled independently across all 1,009 rows; original register inputs/formulas and rule choices retained. Saved style, formula, worksheet-order and error-cache checks passed; summary, categories and monthly views rendered and inspected. Windows Excel 16 and Node 24 verified; other engines not verified. No web UI changes.",
     "delivery": "Add only Spending to the existing personal workbook; retain original tables and source register. Runtime Update Excel continues to refresh all five tables and reapply saved rules as before. No private financial rows, rules or workbook are published."
+  },
+  "review_fix_2026_12_09": {
+    "authority": "Owner requested fixes to the December 9 review. This change corrects the two confirmed defects; optional enhancements remain a separately pending scope choice.",
+    "source_revision": "ab1bd5a3a20b58f6e1e6e9cb66a3d4e9d9258b40",
+    "publication": "Fast-forward existing feat/spending-summary and PR #3; isolated implementation checkout fix/review-findings. Preserve PR #2 and existing worktrees.",
+    "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "standards": {
+      "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+      "docs/agent-workflows/review.md": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d",
+      "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+      "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+      "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+      "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+    },
+    "local_contract_sha256": {
+      "AGENTS.md": "196f63e2948e9cf378ccfed29c3980c000158eca61035b4632d9285dfffab392",
+      "docs/plans/PA01.md": "ff2a07936d6c6fdcb7da4fde511a999e2f2367dc37f9aefd695a1282d0e762d0",
+      "docs/plans/PA01.spending-summary.md": "e81c0b72359d5dbeaeab643317369fc5cbd7cab253b8e9992c7b436bc1a3c688"
+    },
+    "files": [
+      "lib/update-workbook.mjs",
+      "scripts/publish-workbook.ps1",
+      "lib/spending-summary.mjs",
+      "tests/workbook.test.mjs",
+      "tests/spending.test.mjs",
+      "scripts/check-review-fixes.mjs",
+      "README.md",
+      "docs/plans/PA01.preparation.json"
+    ],
+    "expected_behavior": {
+      "R1": "A late save is retained in the exact displaced backup and used for a rebuilt candidate. Concurrent first creation is merged. A failed recovery retains its inputs and reports paths.",
+      "R2": "Case-distinct category labels and literal wildcard characters do not double-count source amounts; live edits recalculate."
+    },
+    "evidence": {
+      "R1": "Two regressions failed before correction and pass after atomic publication; recovery failure also passes.",
+      "R2": "Installed Excel regression failed at $60 for $30 source activity, then passed at $30 and after a live category edit.",
+      "existing_checks": "Final Node suite: 49/49 passed. Installed Excel capitalization/live edit, HTTP preservation and monthly spending checks passed.",
+      "private_workbook": "Formula-only repair tested on a private copy: 660 monthly formulas changed, all other values/formulas and inspected styles preserved, no cached errors; saved formula and worksheet-order checks passed. No private data is committed."
+    },
+    "standards_mapping": {
+      "RC-01/03/07/08": "README code map updated; explicit publication helper and focused failure regressions.",
+      "Project saved-review preservation": "Late-save and recovery regressions passed.",
+      "Project unrestricted edits": "No new validation, lock, disabled control, confirmation or suppression.",
+      "ID-01 through ID-05": "No new UI rows or layout changes. Existing reserved error area reused; native workbook layout unchanged.",
+      "Migration": "No persisted schema change or legacy runtime path."
+    },
+    "limitations": [
+      "No merge, deployment or service restart.",
+      "Optional review, split, coverage, year-selection and drill-down features are outside this defect commit pending owner scope choice."
+    ]
   }
 }

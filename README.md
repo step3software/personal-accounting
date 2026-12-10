@@ -71,15 +71,15 @@ Smaller numeric **Priority** values win; worksheet sorting does not change prece
 
 Patterns are case-insensitive regular expressions, one per line (OR). A leading AplPay wrapper and repeated whitespace are normalized only for matching. Direction is any, inflow or outflow. Exact amount is signed dollars: blank means no amount condition; zero means exactly zero. Uninterpretable conditions appear in Rule issue while other rules and all source rows remain available.
 
-Each update reads saved review by stable rule/transaction IDs. If a newer review is saved during the update, it is read again and merged before replacing the workbook. Custom table columns and formulas, renamed managed sheets, and other worksheets are preserved. The app refreshes its five PA_ tables; keep other content outside their growing data areas. Undoing an import removes those source rows at the next refresh; a recovery copy retains the earlier workbook.
+Each update reads saved review by stable rule/transaction IDs. If a newer review is saved during the update, it is read again and merged. Atomic replacement retains the exact displaced file, so a save arriving after the last check is recovered and merged too. Custom table columns and formulas, renamed managed sheets, and other worksheets are preserved. The app refreshes its five PA_ tables; keep other content outside their growing data areas. Undoing an import removes those source rows at the next refresh; a recovery copy retains the earlier workbook.
 
-Excel updates a working copy. Only a completed save replaces the original. Existing workbooks get a sibling **.backup-<timestamp>-<id>.xlsx** recovery copy. Failed replacement retains both the original and completed working copy. No persistent Excel process or service is installed.
+Excel updates a working copy. Only a completed save replaces the original. Windows File.Replace retains the displaced version in the same operation; first creation uses a non-overwriting move. Each displaced workbook gets a sibling **.backup-<timestamp>-<id>.xlsx** recovery copy. Failed replacement retains both the original and completed working copy. No persistent Excel process or service is installed.
 
 The personal starter rules and populated workbook stay private. The repository template is empty; new workbooks can start without rules and you can add Rules rows. Excel owns classification review. Its decisions do not change the source register or CSV download. Monthly averages are available on Spending. Budgets and allocation remain later work.
 
 ## Review monthly spending
 
-Spending uses Final category and signed amounts from Register. It shows twelve monthly columns for the latest transaction year, YTD totals, an average from January through the month before the latest observed month, and an average through the latest observed month. Headers and denominator cells name both periods. Months without category activity count as zero. January has no earlier-month average; an empty register has no average. Observed dates do not establish full account coverage; inspect Imports for each account range.
+Spending uses Final category and signed amounts from Register. Category matching is case-sensitive: Food and food remain distinct and each transaction is counted once. It shows twelve monthly columns for the latest transaction year, YTD totals, an average from January through the month before the latest observed month, and an average through the latest observed month. Headers and denominator cells name both periods. Months without category activity count as zero. January has no earlier-month average; an empty register has no average. Observed dates do not establish full account coverage; inspect Imports for each account range.
 
 Spending is positive outward. Credits reduce their spending category. Income, financing and transfers are positive inward. Mortgage and loan repayments are cash-budget spending; Nadrat stays spending. Unclassified outflows are included in the spending total, while unclassified inflows remain separate. All source rows remain in Register, including possible duplicates and missing dates/amounts.
 
@@ -121,8 +121,8 @@ Set PLAYWRIGHT_MODULE to an installed Playwright package path when it is not on 
 | Append-only import/rename/undo history and reconstructed register | lib/register-store.mjs | tests/store.test.mjs, tests/server.test.mjs |
 | Excel CSV columns and literal text export | lib/export-csv.mjs | tests/store.test.mjs |
 | Rules and connected workbook model | lib/classification-rules.mjs, lib/workbook-model.mjs | tests/rules.test.mjs |
-| Monthly spending, reporting sections and averaging periods | lib/spending-summary.mjs | tests/spending.test.mjs, scripts/check-spending.mjs |
-| Native Excel update and atomic replacement | lib/update-workbook.mjs, scripts/update-workbook.ps1 | tests/workbook.test.mjs, scripts/check-excel.mjs |
+| Monthly spending, reporting sections and averaging periods | lib/spending-summary.mjs | tests/spending.test.mjs, scripts/check-spending.mjs, scripts/check-review-fixes.mjs |
+| Native Excel update and atomic replacement | lib/update-workbook.mjs, scripts/update-workbook.ps1, scripts/publish-workbook.ps1 | tests/workbook.test.mjs, scripts/check-excel.mjs |
 | HTTP entry points and static UI | server.mjs | tests/server.test.mjs |
 | Drop/picker, latest refresh, account editing and source display | web/app.js | scripts/check-browser.mjs |
 | Layout and keyboard-visible controls | web/index.html, web/styles.css | Desktop and narrow browser inspection |
@@ -134,3 +134,5 @@ For the installed Windows/Excel workflow, run node scripts/check-excel.mjs. Run 
 - [Project instructions](AGENTS.md)
 - [Roadmap and owner decisions](docs/plans/PA01.md)
 - [Bounded import preparation](docs/plans/PA01.preparation.json)
+
+Run `node scripts/check-review-fixes.mjs` for the native Excel capitalization and live-category-edit regression. Workbook publication regressions include late saves and concurrent first creation using synthetic files.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { WorkbookUpdater } from '../lib/update-workbook.mjs';
+import { WorkbookUpdater, publishWorkbook } from '../lib/update-workbook.mjs';
 
 async function fixture(t) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'accounting-workbook-'));
@@ -45,9 +45,9 @@ test('failed publication preserves original and a completed working copy without
   const { filename } = await fixture(t);
   await fs.writeFile(filename, 'original');
   const updater = new WorkbookUpdater({ runExcel: fakeExcel, publish: async () => { throw Object.assign(new Error('in use'), { code: 'EPERM' }); } });
-  await assert.rejects(updater.update({ filename, register }), /original is preserved/);
+  await assert.rejects(updater.update({ filename, register }), /Updated copy:/);
   assert.equal(await fs.readFile(filename, 'utf8'), 'original');
-  updater.publish = fs.rename;
+  updater.publish = publishWorkbook;
   await updater.update({ filename, register });
   assert.equal(await fs.readFile(filename, 'utf8'), 'new completed workbook');
 });
@@ -80,4 +80,67 @@ test('saved workbook edits made during an update are merged from the newer file'
   assert.equal(result.reviewChangesMerged, 1);
   assert.equal(await fs.readFile(filename, 'utf8'), 'merged newer review and new transactions');
   assert.equal(await fs.readFile(result.backupPath, 'utf8'), 'newer saved review');
+});
+
+
+test('a save after the last hash check is retained and merged from the atomic replacement backup', async t => {
+  const { filename } = await fixture(t);
+  await fs.writeFile(filename, 'original');
+  let publications = 0;
+  const updater = new WorkbookUpdater({
+    runExcel: async ({ workingCopy }) => {
+      const review = await fs.readFile(workingCopy, 'utf8');
+      await fs.writeFile(workingCopy, review + ' + refreshed');
+      return {};
+    },
+    publish: async (candidate, destination, backup) => {
+      if (++publications === 1) await fs.writeFile(destination, 'late owner save');
+      return publishWorkbook(candidate, destination, backup);
+    },
+  });
+  const result = await updater.update({ filename, register });
+  assert.equal(await fs.readFile(filename, 'utf8'), 'late owner save + refreshed');
+  assert.equal(result.reviewChangesMerged, 1);
+  assert.ok((await Promise.all(result.backupPaths.map(file => fs.readFile(file, 'utf8')))).includes('late owner save'));
+});
+
+test('concurrent first creation is merged rather than overwritten', async t => {
+  const { filename } = await fixture(t);
+  let publications = 0;
+  const updater = new WorkbookUpdater({
+    runExcel: async ({ workingCopy }) => {
+      const review = await fs.readFile(workingCopy);
+      await fs.writeFile(workingCopy, review.toString().startsWith('other writer') ? 'other writer merged' : 'initial candidate');
+      return {};
+    },
+    publish: async (candidate, destination, backup) => {
+      if (++publications === 1) await fs.writeFile(destination, 'other writer');
+      return publishWorkbook(candidate, destination, backup);
+    },
+  });
+  const result = await updater.update({ filename, register });
+  assert.equal(await fs.readFile(filename, 'utf8'), 'other writer merged');
+  assert.equal(result.reviewChangesMerged, 1);
+});
+
+
+test('failed late-save reconciliation retains the exact saved review and reports recovery paths', async t => {
+  const { filename, directory } = await fixture(t);
+  await fs.writeFile(filename, 'original');
+  let attempts = 0;
+  const updater = new WorkbookUpdater({
+    runExcel: async ({ workingCopy }) => {
+      if (++attempts === 2) throw new Error('synthetic recalculation failure');
+      await fs.writeFile(workingCopy, 'first candidate');
+      return {};
+    },
+    publish: async (candidate, destination, backup) => {
+      await fs.writeFile(destination, 'late saved review');
+      return publishWorkbook(candidate, destination, backup);
+    },
+  });
+  await assert.rejects(updater.update({ filename, register }), /Recovery copies:/);
+  const backups = (await fs.readdir(directory)).filter(name => name.includes('.backup-'));
+  assert.equal(backups.length, 1);
+  assert.equal(await fs.readFile(path.join(directory, backups[0]), 'utf8'), 'late saved review');
 });
